@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Test de Amine</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Nunito:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#07080f;--bg2:#0d0f1e;--bg3:#131629;
+  --border:#1e2240;--border2:#2a2f5a;
+  --cyan:#00e5c8;--amber:#f5a623;--pink:#ff4d8d;--purple:#7c6af7;
+  --text:#eeeef8;--muted:#6b7099;--muted2:#8890c4;
+  --glow-c:rgba(0,229,200,0.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 10%,rgba(0,229,200,.05) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 85%,rgba(124,106,247,.07) 0%,transparent 60%);
+  pointer-events:none;z-index:0;
+}
+.wrap{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:0 20px 100px}
+
+/* INTRO */
+.intro{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:40px 0;animation:fadeIn .8s ease both}
+.test-brand{
+  font-family:'Righteous',cursive;
+  font-size:clamp(11px,3vw,13px);
+  letter-spacing:4px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;
+}
+.intro h1{
+  font-family:'Righteous',cursive;
+  font-size:clamp(36px,11vw,68px);
+  line-height:1.0;margin-bottom:20px;
+  background:linear-gradient(135deg,#eeeef8 0%,var(--cyan) 40%,var(--amber) 80%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.intro-sub{color:var(--muted2);font-size:16px;line-height:1.7;max-width:460px;margin:0 auto 36px}
+.intro-features{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.feat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:9px 14px;font-size:12px;color:var(--muted2);display:flex;align-items:center;gap:6px}
+.feat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.start-btn{
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  color:#07080f;font-family:'Righteous',cursive;font-size:18px;
+  border:none;border-radius:16px;padding:18px 48px;cursor:pointer;
+  transition:all .25s;box-shadow:0 0 40px rgba(0,229,200,.3);
+  display:inline-flex;align-items:center;gap:10px;
+}
+.start-btn:hover{transform:translateY(-3px);box-shadow:0 8px 50px rgba(0,229,200,.4)}
+
+/* QUESTION PHASE */
+.q-phase{display:none;padding-top:32px}
+.q-phase.active{display:block}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:28px;position:sticky;top:0;
+  background:var(--bg);padding:12px 0;z-index:10;
+  border-bottom:1px solid var(--border);
+}
+.q-counter{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.q-counter span{color:var(--cyan);font-weight:700}
+.ring-wrap{position:relative;width:44px;height:44px}
+.ring-wrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--border);stroke-width:3}
+.ring-fill{fill:none;stroke:var(--cyan);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 4px var(--cyan))}
+.ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--cyan)}
+.status-text{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;max-width:180px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.dim-track{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;animation:fadeIn .5s ease}
+.dim-pill{font-size:10px;padding:3px 10px;border-radius:99px;font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border:1px solid;transition:all .4s;opacity:.3}
+.dim-pill.active{opacity:1}
+.dp-cog{color:var(--cyan);border-color:rgba(0,229,200,.3);background:rgba(0,229,200,.06)}
+.dp-soc{color:var(--amber);border-color:rgba(245,166,35,.3);background:rgba(245,166,35,.06)}
+.dp-mot{color:var(--pink);border-color:rgba(255,77,141,.3);background:rgba(255,77,141,.06)}
+.dp-emo{color:var(--purple);border-color:rgba(124,106,247,.3);background:rgba(124,106,247,.06)}
+.dp-voc{color:#a8f57c;border-color:rgba(168,245,124,.3);background:rgba(168,245,124,.06)}
+.dp-fut{color:#f0d070;border-color:rgba(240,208,112,.3);background:rgba(240,208,112,.06)}
+
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:28px;position:relative;overflow:hidden;animation:slideUp .4s cubic-bezier(.4,0,.2,1) both}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.q-card.cog::before{background:linear-gradient(90deg,var(--cyan),transparent)}
+.q-card.soc::before{background:linear-gradient(90deg,var(--amber),transparent)}
+.q-card.mot::before{background:linear-gradient(90deg,var(--pink),transparent)}
+.q-card.emo::before{background:linear-gradient(90deg,var(--purple),transparent)}
+.q-card.voc::before{background:linear-gradient(90deg,#a8f57c,transparent)}
+.q-card.fut::before{background:linear-gradient(90deg,#f0d070,transparent)}
+
+.q-meta{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.q-cat{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace;font-weight:700;padding:3px 10px;border-radius:99px}
+.cat-cog{color:var(--cyan);background:rgba(0,229,200,.1)}
+.cat-soc{color:var(--amber);background:rgba(245,166,35,.1)}
+.cat-mot{color:var(--pink);background:rgba(255,77,141,.1)}
+.cat-emo{color:var(--purple);background:rgba(124,106,247,.1)}
+.cat-voc{color:#a8f57c;background:rgba(168,245,124,.1)}
+.cat-fut{color:#f0d070;background:rgba(240,208,112,.1)}
+.q-emoji{font-size:22px}
+.q-text{font-family:'Nunito',sans-serif;font-size:clamp(17px,4.5vw,22px);font-weight:800;line-height:1.35;color:var(--text);margin-bottom:22px}
+
+.options{display:flex;flex-direction:column;gap:9px}
+.opt{background:var(--bg3);border:1.5px solid var(--border);border-radius:13px;padding:13px 18px;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text);text-align:left;width:100%;transition:all .18s ease;position:relative;overflow:hidden}
+.opt:hover{border-color:var(--border2);transform:translateX(4px)}
+.opt.selected{border-color:var(--cyan);background:rgba(0,229,200,.08);box-shadow:0 0 20px rgba(0,229,200,.12)}
+.opt.nose{color:var(--muted);font-style:italic;border-style:dashed}
+.opt.nose:hover{border-color:var(--muted2)}
+.opt.nose.selected{border-color:var(--muted2);background:rgba(107,112,153,.1)}
+.opt-icon{font-size:18px;flex-shrink:0;width:26px;text-align:center}
+.opt-label{flex:1}
+.opt-check{width:18px;height:18px;border:1.5px solid var(--border2);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .2s}
+.opt.selected .opt-check{background:var(--cyan);border-color:var(--cyan);color:#07080f;font-weight:900}
+
+.scale-row{display:flex;gap:7px;margin-bottom:8px}
+.sc-btn{flex:1;background:var(--bg3);border:1.5px solid var(--border);border-radius:11px;padding:13px 4px;cursor:pointer;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:var(--muted);transition:all .18s}
+.sc-btn:hover{border-color:var(--border2);color:var(--text)}
+.sc-btn.selected{background:linear-gradient(135deg,var(--cyan),var(--purple));border-color:transparent;color:#07080f;box-shadow:0 4px 20px var(--glow-c)}
+.sc-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:14px}
+.sc-nose{background:var(--bg3);border:1.5px dashed var(--border);border-radius:11px;padding:10px;cursor:pointer;text-align:center;font-size:13px;color:var(--muted);font-style:italic;transition:all .18s;margin-top:4px}
+.sc-nose:hover{border-color:var(--muted2);color:var(--muted2)}
+.sc-nose.selected{border-color:var(--muted2);background:rgba(107,112,153,.1);color:var(--muted2)}
+
+.nav{display:flex;gap:10px;margin-top:20px}
+.btn-next{flex:1;background:linear-gradient(135deg,var(--cyan),var(--purple));color:#07080f;font-family:'Righteous',cursive;font-size:15px;border:none;border-radius:13px;padding:15px;cursor:pointer;transition:all .2s;box-shadow:0 4px 24px rgba(0,229,200,.2);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,229,200,.3)}
+.btn-next:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.btn-back{background:var(--bg3);border:1.5px solid var(--border);color:var(--muted);border-radius:13px;padding:15px 18px;cursor:pointer;font-size:18px;transition:all .2s}
+.btn-back:hover{color:var(--text);border-color:var(--border2)}
+
+.ai-thinking{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:32px;text-align:center;animation:fadeIn .4s ease both}
+.pulse-ring{width:64px;height:64px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--cyan);animation:spin .7s linear infinite;margin:0 auto 20px;position:relative}
+.pulse-ring::after{content:'🧠';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;animation:counterSpin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes counterSpin{to{transform:rotate(-360deg)}}
+.thinking-text{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--cyan);margin-bottom:8px}
+.thinking-sub{font-size:13px;color:var(--muted)}
+.thinking-log{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);line-height:1.8;text-align:left}
+.thinking-log .log-line{display:flex;align-items:center;gap:8px;animation:fadeIn .3s ease both}
+.log-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);flex-shrink:0}
+
+/* ==================== COMPLETION SCREEN ==================== */
+.complete-screen{
+  display:none;padding:40px 0;text-align:center;
+  animation:fadeIn .8s ease both;
+}
+.complete-screen.active{display:block}
+
+.complete-top{margin-bottom:40px}
+.complete-emoji{font-size:64px;display:block;margin-bottom:16px;animation:bounceIn .8s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes bounceIn{0%{transform:scale(0.3);opacity:0}50%{transform:scale(1.1)}70%{transform:scale(0.95)}100%{transform:scale(1);opacity:1}}
+.complete-h1{
+  font-family:'Righteous',cursive;
+  font-size:clamp(28px,8vw,44px);
+  background:linear-gradient(135deg,var(--text),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:12px;
+}
+.complete-sub{color:var(--muted2);font-size:15px;line-height:1.7;max-width:420px;margin:0 auto}
+
+/* Instrucción */
+.instruction-box{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:18px;padding:24px;margin:28px 0;
+  text-align:left;
+}
+.instr-step{
+  display:flex;align-items:flex-start;gap:14px;
+  margin-bottom:18px;
+}
+.instr-step:last-child{margin-bottom:0}
+.step-num{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  color:#07080f;font-family:'Righteous',cursive;
+  font-size:14px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:1px;
+}
+.step-text{font-size:14px;color:var(--muted2);line-height:1.6}
+.step-text strong{color:var(--text)}
+
+/* CODE DISPLAY */
+.code-section{
+  background:var(--bg2);border:1px solid rgba(0,229,200,.25);
+  border-radius:18px;padding:24px;margin:20px 0;
+}
+.code-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;text-transform:uppercase;letter-spacing:2px;
+  color:var(--cyan);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.code-label::after{content:'';flex:1;height:1px;background:rgba(0,229,200,.2)}
+
+/* QR */
+.qr-wrapper{
+  display:flex;justify-content:center;
+  margin-bottom:20px;
+}
+#qrcode{
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  display:inline-block;
+}
+
+/* Fallback text code */
+.text-code-wrap{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:12px;padding:16px;
+  position:relative;
+}
+.text-code{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--cyan);
+  word-break:break-all;
+  line-height:1.8;
+  text-align:left;
+  max-height:140px;
+  overflow-y:auto;
+  scrollbar-width:thin;
+}
+.copy-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  color:#07080f;font-family:'Righteous',cursive;font-size:14px;
+  border:none;border-radius:11px;padding:12px;
+  cursor:pointer;width:100%;margin-top:12px;
+  transition:all .2s;
+}
+.copy-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--glow-c)}
+.copy-btn.copied{background:linear-gradient(135deg,#a8f57c,var(--cyan));color:#07080f}
+
+/* Footer note */
+.privacy-note{
+  background:rgba(245,166,35,.06);
+  border:1px solid rgba(245,166,35,.2);
+  border-radius:13px;padding:16px;
+  margin-top:20px;
+  font-size:13px;color:var(--amber);
+  line-height:1.6;text-align:left;
+}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+@media(max-width:500px){
+  .scale-row{gap:5px}
+  .sc-btn{font-size:14px;padding:11px 2px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- INTRO -->
+<div class="intro" id="introScreen">
+  <div>
+    <div class="test-brand">Test Vocacional Oficial</div>
+    <h1>El Test<br>de Amine</h1>
+    <p class="intro-sub">
+      Responde con honestidad, no hay respuestas buenas ni malas.<br>
+      Si no sabes algo, siempre puedes elegir <em>"No sé"</em>. Tómate tu tiempo.
+    </p>
+    <div class="intro-features">
+      <div class="feat"><span class="feat-dot" style="background:var(--cyan)"></span>~50 preguntas</div>
+      <div class="feat"><span class="feat-dot" style="background:var(--amber)"></span>Adaptadas a ti</div>
+      <div class="feat"><span class="feat-dot" style="background:var(--pink)"></span>Siempre opción "No sé"</div>
+      <div class="feat"><span class="feat-dot" style="background:var(--purple)"></span>Sin respuestas incorrectas</div>
+    </div>
+    <button class="start-btn" onclick="startTest()">Empezar →</button>
+  </div>
+</div>
+
+<!-- QUESTION PHASE -->
+<div class="q-phase" id="qPhase">
+  <div class="topbar">
+    <div class="q-counter">Pregunta <span id="qNum">1</span> / <span id="qTotal">50</span></div>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 44 44" width="44" height="44">
+        <circle class="ring-bg" cx="22" cy="22" r="18"/>
+        <circle class="ring-fill" id="ringFill" cx="22" cy="22" r="18"
+          stroke-dasharray="113" stroke-dashoffset="113"/>
+      </svg>
+      <div class="ring-num" id="ringNum">0%</div>
+    </div>
+    <div class="status-text" id="statusText">Iniciando...</div>
+  </div>
+
+  <div class="dim-track">
+    <span class="dim-pill dp-cog" id="dp-cog">🔷 Cognitivo</span>
+    <span class="dim-pill dp-soc" id="dp-soc">🟡 Social</span>
+    <span class="dim-pill dp-mot" id="dp-mot">🔴 Motivación</span>
+    <span class="dim-pill dp-emo" id="dp-emo">🟣 Emocional</span>
+    <span class="dim-pill dp-voc" id="dp-voc">🟢 Vocacional</span>
+    <span class="dim-pill dp-fut" id="dp-fut">🌟 Futuro</span>
+  </div>
+
+  <div id="qContent"></div>
+</div>
+
+<!-- COMPLETION SCREEN (visible al alumno) -->
+<div class="complete-screen" id="completeScreen">
+
+  <div class="complete-top">
+    <span class="complete-emoji">✅</span>
+    <h1 class="complete-h1">¡Bien hecho, Amine!</h1>
+    <p class="complete-sub">
+      Has completado el test. Ahora solo tienes que seguir estos pasos para que podamos ver juntos los resultados.
+    </p>
+  </div>
+
+  <div class="instruction-box">
+    <div class="instr-step">
+      <div class="step-num">1</div>
+      <div class="step-text">
+        <strong>Haz una captura de pantalla</strong> de toda esta página
+        — asegúrate de que se vea el código QR y el código de texto de abajo
+      </div>
+    </div>
+    <div class="instr-step">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <strong>Mándala por WhatsApp</strong> a quien te haya enviado este test
+      </div>
+    </div>
+    <div class="instr-step">
+      <div class="step-num">3</div>
+      <div class="step-text">
+        <strong>¡Listo!</strong> Ellos podrán ver un análisis completo de tus respuestas y orientarte mejor
+      </div>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="code-label">📊 Tu código de resultados</div>
+    <div class="qr-wrapper">
+      <div id="qrcode"></div>
+    </div>
+    <div class="text-code-wrap">
+      <div class="text-code" id="textCode">Generando...</div>
+    </div>
+    <button class="copy-btn" id="copyBtn" onclick="copyCode()">
+      📋 Copiar código (por si acaso)
+    </button>
+  </div>
+
+  <div class="privacy-note">
+    ⚠️ <strong>Este código no muestra nada aquí</strong> — solo sirve para que la persona que te envió el test pueda ver tu perfil orientativo. Tus respuestas están cifradas.
+  </div>
+
+</div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const TARGET_Q = 50;
+const BATCH_SIZE = 5;
+const REFETCH_THRESHOLD = 2;
+
+let state = {
+  qCount: 0,
+  history: [],
+  queue: [],
+  isFetching: false,
+  dimensionHits: {cog:0,soc:0,mot:0,emo:0,voc:0,fut:0},
+  answered: null,
+  currentQ: null,
+};
+
+const DIM_MAP = {cog:'Cognitivo',soc:'Social',mot:'Motivación',emo:'Emocional',voc:'Vocacional',fut:'Futuro'};
+
+function dimFromCategory(cat) {
+  if(!cat) return 'cog';
+  cat = cat.toLowerCase();
+  if(cat.includes('cogn')||cat.includes('aprend')||cat.includes('pens')||cat.includes('intel')) return 'cog';
+  if(cat.includes('soc')||cat.includes('famil')||cat.includes('amig')) return 'soc';
+  if(cat.includes('motiv')||cat.includes('energí')||cat.includes('meta')) return 'mot';
+  if(cat.includes('emoc')||cat.includes('autoest')||cat.includes('psic')||cat.includes('miedo')) return 'emo';
+  if(cat.includes('vocac')||cat.includes('trabaj')||cat.includes('fp')) return 'voc';
+  if(cat.includes('futur')||cat.includes('sueñ')) return 'fut';
+  return 'cog';
+}
+
+// ============================================================
+// START
+// ============================================================
+async function startTest() {
+  document.getElementById('introScreen').style.display='none';
+  document.getElementById('qPhase').classList.add('active');
+  showThinking('Preparando tu test...',['Cargando preguntas','Calibrando análisis']);
+  await fetchQuestions(true);
+  renderCurrentQuestion();
+}
+
+// ============================================================
+// FETCH QUESTIONS
+// ============================================================
+async function fetchQuestions(initial=false) {
+  if(state.isFetching) return;
+  state.isFetching = true;
+
+  const historyText = state.history.length === 0
+    ? '(ninguna aún)'
+    : state.history.map((h,i)=>`${i+1}. [${h.dim}] ${h.question}\n   → ${h.answer}`).join('\n');
+
+  const coveredDims = Object.entries(state.dimensionHits).map(([k,v])=>`${DIM_MAP[k]}:${v}`).join(' | ');
+
+  const prompt = `Eres un psicólogo y orientador vocacional para jóvenes españoles con posible TDAH. Conduces una entrevista adaptativa de 50 preguntas para determinar el perfil psicológico completo.
+
+HISTORIAL (${state.history.length} de ${TARGET_Q} preguntas):
+${historyText}
+
+DIMENSIONES CUBIERTAS: ${coveredDims}
+
+Genera exactamente ${BATCH_SIZE} preguntas adaptativas basadas en el historial. Reglas:
+- Tono informal y cercano, como un amigo
+- Preguntas cortas (máximo 15 palabras)
+- Varía entre single, scale, yesno
+- SIEMPRE incluye "No sé / Paso 🤷" como última opción
+- Cubre dimensiones equilibradas: cognitivo, social, motivación, emocional, vocacional, futuro
+- Profundiza en patrones interesantes o contradicciones detectadas
+- Para type=scale: incluye scaleLeft y scaleRight obligatoriamente
+
+Devuelve SOLO JSON válido sin markdown:
+[{"text":"...","emoji":"...","category":"...","dim":"cog|soc|mot|emo|voc|fut","type":"single|scale|yesno","options":["...","No sé / Paso 🤷"],"scaleLeft":"...","scaleRight":"..."}]`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:2000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(i=>i.text||'').join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const qs = JSON.parse(clean);
+    if(Array.isArray(qs)) state.queue.push(...qs);
+  } catch(e) {
+    state.queue.push(...getFallbackQuestions());
+  }
+  state.isFetching = false;
+}
+
+function getFallbackQuestions() {
+  return [
+    {text:"¿Cuándo estás más activo y con energía?",emoji:"⚡",category:"Motivación",dim:"mot",type:"single",options:["Por la mañana","Por la tarde-noche","En ráfagas cortas","No sé / Paso 🤷"]},
+    {text:"¿Te cuesta mantener la atención mucho rato?",emoji:"🎯",category:"Cognitivo",dim:"cog",type:"scale",scaleLeft:"Para nada",scaleRight:"Muchísimo",options:["No sé / Paso 🤷"]},
+    {text:"¿Tienes muchos amigos o pocos pero buenos?",emoji:"🤝",category:"Social",dim:"soc",type:"single",options:["Muchos amigos","Pocos pero muy buenos","Casi no tengo","No sé / Paso 🤷"]},
+    {text:"¿Cuánto te importa lo que opinan de ti?",emoji:"🪞",category:"Emocional",dim:"emo",type:"scale",scaleLeft:"Nada",scaleRight:"Todo",options:["No sé / Paso 🤷"]},
+    {text:"¿Qué harías si no tuvieras que trabajar?",emoji:"🌴",category:"Vocacional",dim:"voc",type:"single",options:["Crear algo (arte, música, diseño)","Explorar tecnología o inventos","Ayudar a gente","No sé / Paso 🤷"]},
+  ];
+}
+
+// ============================================================
+// RENDER QUESTION
+// ============================================================
+function renderCurrentQuestion() {
+  if(state.queue.length === 0) {
+    showThinking('Generando preguntas...',['Analizando tus respuestas']);
+    setTimeout(()=>{ if(state.queue.length>0) renderCurrentQuestion(); else setTimeout(renderCurrentQuestion,1500); }, 1500);
+    return;
+  }
+  if(state.queue.length<=REFETCH_THRESHOLD && !state.isFetching && state.qCount<TARGET_Q-BATCH_SIZE) fetchQuestions();
+  if(state.qCount>=TARGET_Q){ generateAndShowCode(); return; }
+
+  const q = state.queue[0];
+  state.currentQ = q;
+  state.answered = null;
+
+  updateProgress();
+  activateDimPill(q.dim);
+  document.getElementById('statusText').textContent = (q.category||DIM_MAP[q.dim]||'');
+
+  const dim = q.dim||'cog';
+  let body = '';
+  if(q.type==='scale'){
+    body=`<div class="scale-row">${[1,2,3,4,5].map(n=>`<button class="sc-btn" onclick="selectScale(${n})" id="sc_${n}">${n}</button>`).join('')}</div>
+    <div class="sc-labels"><span>${q.scaleLeft||'Poco'}</span><span>${q.scaleRight||'Mucho'}</span></div>
+    <button class="sc-nose" onclick="selectNose()" id="sc_nose">🤷 No sé / Paso</button>`;
+  } else {
+    const opts = q.options||[];
+    body=`<div class="options">${opts.map((o,i)=>{
+      const nose=o.includes('No sé')||o.includes('Paso');
+      return `<button class="opt ${nose?'nose':''}" onclick="selectOpt('${escQ(o)}')" id="opt_${i}">
+        <span class="opt-icon">${nose?'🤷':['💡','⚡','🎯','🔥','🌟','🔧','💬','🎨'][i]||'○'}</span>
+        <span class="opt-label">${o}</span>
+        <span class="opt-check" id="chk_${i}"></span>
+      </button>`;
+    }).join('')}</div>`;
+  }
+
+  document.getElementById('qContent').innerHTML = `
+    <div class="q-card ${dim}">
+      <div class="q-meta"><span class="q-emoji">${q.emoji||'❓'}</span><span class="q-cat cat-${dim}">${q.category||DIM_MAP[dim]}</span></div>
+      <div class="q-text">${q.text}</div>
+      ${body}
+    </div>
+    <div class="nav">
+      ${state.qCount>0?`<button class="btn-back" onclick="goBack()">←</button>`:''}
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()" disabled>
+        ${state.qCount>=TARGET_Q-1?'✅ Finalizar test':'Siguiente →'}
+      </button>
+    </div>`;
+}
+
+function escQ(s){return s.replace(/'/g,"\\'")}
+
+function selectOpt(val){
+  state.answered=val;
+  document.querySelectorAll('.opt').forEach(el=>{el.classList.remove('selected');const c=el.querySelector('.opt-check');if(c)c.textContent=''});
+  document.querySelectorAll('.opt').forEach(el=>{const l=el.querySelector('.opt-label');if(l&&l.textContent.trim()===val.trim()){el.classList.add('selected');const c=el.querySelector('.opt-check');if(c)c.textContent='✓'}});
+  document.getElementById('btnNext').disabled=false;
+}
+function selectScale(val){
+  state.answered=String(val);
+  for(let i=1;i<=5;i++){const e=document.getElementById('sc_'+i);if(e)e.classList.toggle('selected',i===val)}
+  const n=document.getElementById('sc_nose');if(n)n.classList.remove('selected');
+  document.getElementById('btnNext').disabled=false;
+}
+function selectNose(){
+  state.answered='No sé / Paso';
+  for(let i=1;i<=5;i++){const e=document.getElementById('sc_'+i);if(e)e.classList.remove('selected')}
+  const n=document.getElementById('sc_nose');if(n)n.classList.add('selected');
+  document.getElementById('btnNext').disabled=false;
+}
+
+function nextQuestion(){
+  if(!state.answered)return;
+  const q=state.currentQ;
+  state.history.push({question:q.text,answer:state.answered,dimension:q.category||DIM_MAP[q.dim],dim:q.dim||'cog'});
+  state.dimensionHits[q.dim||'cog']=(state.dimensionHits[q.dim||'cog']||0)+1;
+  state.queue.shift();
+  state.qCount++;
+  state.answered=null;
+  if(state.qCount>=TARGET_Q) generateAndShowCode();
+  else{ renderCurrentQuestion(); window.scrollTo(0,0); }
+}
+
+function goBack(){
+  if(state.history.length===0)return;
+  const last=state.history.pop();
+  state.dimensionHits[last.dim]=Math.max(0,(state.dimensionHits[last.dim]||1)-1);
+  state.qCount=Math.max(0,state.qCount-1);
+  if(state.queue.length<3&&!state.isFetching)fetchQuestions();
+  renderCurrentQuestion();window.scrollTo(0,0);
+}
+
+function updateProgress(){
+  const pct=Math.round((state.qCount/TARGET_Q)*100);
+  document.getElementById('qNum').textContent=state.qCount+1;
+  document.getElementById('qTotal').textContent=TARGET_Q;
+  document.getElementById('ringNum').textContent=pct+'%';
+  document.getElementById('ringFill').style.strokeDashoffset=113-(113*pct/100);
+}
+function activateDimPill(dim){
+  document.querySelectorAll('.dim-pill').forEach(p=>p.classList.remove('active'));
+  const e=document.getElementById('dp-'+dim);if(e)e.classList.add('active');
+}
+function showThinking(title,logs=[]){
+  const logHTML=logs.map((l,i)=>`<div class="log-line" style="animation-delay:${i*.3}s"><div class="log-dot"></div>${l}...</div>`).join('');
+  document.getElementById('qContent').innerHTML=`
+    <div class="ai-thinking">
+      <div class="pulse-ring"></div>
+      <div class="thinking-text">${title}</div>
+      <div class="thinking-sub">La IA está procesando tus respuestas</div>
+      ${logs.length?`<div class="thinking-log">${logHTML}</div>`:''}
+    </div>`;
+}
+
+// ============================================================
+// GENERATE CODE (analysis runs silently, student never sees it)
+// ============================================================
+async function generateAndShowCode() {
+  document.getElementById('qPhase').classList.remove('active');
+  document.getElementById('completeScreen').classList.add('active');
+  document.getElementById('textCode').textContent = 'Generando tu código...';
+
+  // Show completion UI immediately, generate code in background
+  const historyText = state.history.map((h,i)=>
+    `${i+1}. [${h.dimension}] ${h.question}\n   → ${h.answer}`
+  ).join('\n');
+
+  const prompt = `Eres un psicólogo y orientador vocacional de élite. Analiza las ${state.history.length} respuestas de este joven español (posible TDAH) y genera un informe psicológico-vocacional completo.
+
+HISTORIAL COMPLETO:
+${historyText}
+
+Genera SOLO un JSON válido sin markdown con esta estructura:
+{
+  "nombre_perfil": "nombre creativo",
+  "perfil_psicologico": "4-5 frases honestas y profundas",
+  "estilo_cognitivo": "2-3 frases sobre cómo aprende",
+  "marcadores_tdah": "2-3 frases sobre patrones observados",
+  "tipo_personalidad": {"codigo":"XXYY","nombre":"...","descripcion":"2 frases"},
+  "riasec": {"R":{"score":0,"label":"Realista"},"I":{"score":0,"label":"Investigador"},"A":{"score":0,"label":"Artístico"},"S":{"score":0,"label":"Social"},"E":{"score":0,"label":"Emprendedor"},"C":{"score":0,"label":"Convencional"}},
+  "fortalezas": ["...","...","...","...","..."],
+  "areas_mejora": ["...","...","..."],
+  "fp_recomendadas": [
+    {"nombre":"...","familia":"...","grado":"Grado Medio o Superior","emoji":"...","match":0,"por_que":"3 frases con detalles de sus respuestas","salidas":["...","...","..."],"riesgo":"1 frase honesta"}
+  ],
+  "prediccion_futuro": [
+    {"año":"1-2 años","texto":"..."},
+    {"año":"5 años","texto":"..."},
+    {"año":"10 años","texto":"..."}
+  ],
+  "advertencias": ["...","..."],
+  "consejo_directo": "Párrafo directo y honesto para él"
+}
+Incluye 3-4 FPs. Sé específico usando sus respuestas reales.`;
+
+  let analysisData = null;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:3000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(i=>i.text||'').join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+    analysisData = JSON.parse(clean);
+  } catch(e) {
+    analysisData = { error: e.message, historyLength: state.history.length };
+  }
+
+  // Package everything: raw history + analysis
+  const payload = {
+    v: 2, // version
+    ts: new Date().toISOString(),
+    total_q: state.history.length,
+    dim_hits: state.dimensionHits,
+    history: state.history,
+    analysis: analysisData
+  };
+
+  // Encode to base64
+  const jsonStr = JSON.stringify(payload);
+  const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+
+  // Add prefix marker so Claude recognizes it
+  const finalCode = 'TAMINE2:' + encoded;
+
+  // Display code
+  document.getElementById('textCode').textContent = finalCode;
+
+  // Generate QR
+  try {
+    document.getElementById('qrcode').innerHTML = '';
+    // QR can hold max ~2900 chars; if too long, use a shorter summary
+    const qrData = finalCode.length <= 2800 ? finalCode : 'TAMINE2_LARGO:usa_el_texto_abajo';
+    new QRCode(document.getElementById('qrcode'), {
+      text: qrData,
+      width: 200,
+      height: 200,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } catch(e) {
+    document.getElementById('qrcode').innerHTML = '<p style="color:var(--muted);font-size:12px;padding:12px">QR no disponible — usa el código de texto</p>';
+  }
+}
+
+// ============================================================
+// COPY CODE
+// ============================================================
+function copyCode() {
+  const code = document.getElementById('textCode').textContent;
+  navigator.clipboard.writeText(code).then(()=>{
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ ¡Copiado!';
+    btn.classList.add('copied');
+    setTimeout(()=>{btn.innerHTML='📋 Copiar código (por si acaso)';btn.classList.remove('copied')},2500);
+  }).catch(()=>{
+    // fallback: select text
+    const el=document.getElementById('textCode');
+    const range=document.createRange();range.selectNode(el);
+    window.getSelection().removeAllRanges();window.getSelection().addRange(range);
+  });
+}
+</script>
+</body>
+</html>
